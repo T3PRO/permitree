@@ -1,0 +1,24 @@
+// A company wiki with teams, folders and documents.
+type user {}
+
+type team {
+  relation member: user | team#member
+}
+
+type folder {
+  relation parent: folder
+  relation owner: user
+  relation viewer: user | team#member | user:*
+  permission edit = owner or parent->edit
+  permission view = viewer or edit or parent->view
+}
+
+type document {
+  relation folder: folder
+  relation author: user
+  relation reviewer: user | team#member
+  relation blocked: user
+  permission edit = (author or folder->edit) and not blocked
+  permission view = (reviewer or edit or folder->view) and not blocked
+  permission approve = reviewer and view and not author
+}

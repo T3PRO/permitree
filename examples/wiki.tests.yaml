@@ -1,0 +1,24 @@
+# permitree test examples/wiki.perm examples/wiki.tests.yaml
+relationships:
+  - team:sales#member@user:ada
+  - team:company#member@team:sales#member
+  - folder:plans#viewer@team:company#member
+  - folder:2027#parent@folder:plans
+  - folder:2027#owner@user:bo
+  - document:budget#folder@folder:2027
+  - document:budget#author@user:cleo
+  - document:budget#reviewer@user:cleo
+  - document:budget#reviewer@user:dan
+  - document:budget#blocked@user:eve
+  - team:sales#member@user:eve
+
+allowed:
+  - user:ada view document:budget       # through sales, company and the folder above
+  - user:bo edit document:budget        # owns the folder
+  - user:dan approve document:budget
+
+refused:
+  - user:ada edit document:budget
+  - user:eve view document:budget       # in sales, but blocked
+  - user:cleo approve document:budget   # nobody approves their own document
+  - user:stranger view folder:plans
